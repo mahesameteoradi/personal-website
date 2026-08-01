@@ -21,7 +21,7 @@ export default async function AdminLayout({
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-[#f0f0f8]">
       <AdminSidebar />
-      <div className="ml-64 p-8">
+      <div className="lg:ml-64 p-4 lg:p-8 pt-20 lg:pt-8">
         <div className="max-w-5xl mx-auto">
           {children}
         </div>
