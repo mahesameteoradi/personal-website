@@ -5,6 +5,10 @@ import { createClient } from "@/lib/supabase/client";
 import { Save, AlertCircle, CheckCircle2 } from "lucide-react";
 import FileUpload from "@/components/admin/FileUpload";
 import PageTransition from "@/components/admin/PageTransition";
+import { Input } from "@/components/admin/ui/Input";
+import { Textarea } from "@/components/admin/ui/Textarea";
+import { Label } from "@/components/admin/ui/Label";
+import { Button } from "@/components/admin/ui/Button";
 
 export default function PersonalInfoAdmin() {
   const [loading, setLoading] = useState(true);
@@ -18,7 +22,7 @@ export default function PersonalInfoAdmin() {
     name_short: "",
     role: "",
     tagline: "",
-    bio: "", // Will join/split array for textarea
+    bio: "",
     location: "",
     email: "",
     resume_url: "",
@@ -89,13 +93,6 @@ export default function PersonalInfoAdmin() {
     setSaving(false);
   };
 
-  const inputClass = "w-full px-4 py-3 rounded-xl text-sm outline-none transition-all duration-200 focus:ring-0";
-  const inputStyle = {
-    background: "rgba(255,255,255,0.03)",
-    border: "1px solid rgba(255,255,255,0.08)",
-    color: "#f0f0f8",
-  };
-
   if (loading) return <div>Loading...</div>;
 
   return (
@@ -109,10 +106,10 @@ export default function PersonalInfoAdmin() {
 
       {message && (
         <div 
-          className="mb-6 p-4 rounded-xl flex items-center gap-3 text-sm"
+          className="mb-6 p-4 rounded-xl flex items-center gap-3 text-sm border bg-opacity-10"
           style={{
-            background: message.type === 'success' ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-            border: `1px solid ${message.type === 'success' ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)'}`,
+            backgroundColor: message.type === 'success' ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
+            borderColor: message.type === 'success' ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)',
             color: message.type === 'success' ? '#22c55e' : '#ef4444'
           }}
         >
@@ -121,109 +118,116 @@ export default function PersonalInfoAdmin() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="glass-card rounded-2xl p-6" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
-        <div className="grid md:grid-cols-2 gap-6 mb-6">
+      <form onSubmit={handleSubmit} className="glass-card rounded-2xl p-6 md:p-8" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div className="grid md:grid-cols-2 gap-x-8 gap-y-6 mb-8">
           <div>
-            <label className="block text-xs font-medium text-[#8888a8] mb-2 uppercase tracking-wider">Full Name</label>
-            <input 
-              type="text" 
+            <Label required>Full Name</Label>
+            <Input 
               value={formData.name} 
               onChange={e => setFormData({...formData, name: e.target.value})} 
-              className={inputClass} style={inputStyle} required 
+              required 
+              placeholder="John Doe"
             />
           </div>
+          
           <div>
-            <label className="block text-xs font-medium text-[#8888a8] mb-2 uppercase tracking-wider">Short Name / Initials</label>
-            <input 
-              type="text" 
+            <Label required>Short Name / Initials</Label>
+            <Input 
               value={formData.name_short} 
               onChange={e => setFormData({...formData, name_short: e.target.value})} 
-              className={inputClass} style={inputStyle} required 
+              required 
+              placeholder="John"
             />
           </div>
+          
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-[#8888a8] mb-2 uppercase tracking-wider">Role</label>
-            <input 
-              type="text" 
+            <Label required>Role</Label>
+            <Input 
               value={formData.role} 
               onChange={e => setFormData({...formData, role: e.target.value})} 
-              className={inputClass} style={inputStyle} required 
+              required 
+              placeholder="Software Engineer"
             />
           </div>
+          
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-[#8888a8] mb-2 uppercase tracking-wider">Tagline</label>
-            <textarea 
+            <Label required>Tagline</Label>
+            <Textarea 
               rows={2}
               value={formData.tagline} 
               onChange={e => setFormData({...formData, tagline: e.target.value})} 
-              className={inputClass} style={inputStyle} required 
+              required 
+              placeholder="A brief catchy sentence about what you do..."
             />
           </div>
+          
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-[#8888a8] mb-2 uppercase tracking-wider">Biography (Separate paragraphs with blank lines)</label>
-            <textarea 
+            <Label required>Biography (Separate paragraphs with blank lines)</Label>
+            <Textarea 
               rows={8}
               value={formData.bio} 
               onChange={e => setFormData({...formData, bio: e.target.value})} 
-              className={inputClass} style={inputStyle} required 
+              required 
+              placeholder="Tell your story..."
             />
           </div>
+          
           <div>
-            <label className="block text-xs font-medium text-[#8888a8] mb-2 uppercase tracking-wider">Location</label>
-            <input 
-              type="text" 
+            <Label required>Location</Label>
+            <Input 
               value={formData.location} 
               onChange={e => setFormData({...formData, location: e.target.value})} 
-              className={inputClass} style={inputStyle} required 
+              required 
+              placeholder="City, Country"
             />
           </div>
+          
           <div>
-            <label className="block text-xs font-medium text-[#8888a8] mb-2 uppercase tracking-wider">Email</label>
-            <input 
+            <Label required>Email</Label>
+            <Input 
               type="email" 
               value={formData.email} 
               onChange={e => setFormData({...formData, email: e.target.value})} 
-              className={inputClass} style={inputStyle} required 
+              required 
+              placeholder="hello@example.com"
             />
           </div>
+          
           <div>
-            <label className="block text-xs font-medium text-[#8888a8] mb-2 uppercase tracking-wider">Resume URL</label>
-            <input 
+            <Label>Resume URL</Label>
+            <Input 
               type="url" 
               value={formData.resume_url} 
               onChange={e => setFormData({...formData, resume_url: e.target.value})} 
-              className={inputClass} style={inputStyle} 
+              placeholder="https://..."
             />
           </div>
-          <FileUpload 
-            label="Avatar/Photo" 
-            value={formData.avatar_url}
-            onUpload={(url) => setFormData({...formData, avatar_url: url})}
-            folder="avatars"
-          />
+          
+          <div className="md:col-span-2 mt-2">
+            <FileUpload 
+              label="Avatar/Photo" 
+              value={formData.avatar_url}
+              onUpload={(url) => setFormData({...formData, avatar_url: url})}
+              folder="avatars"
+            />
+          </div>
 
-          <div className="flex items-center gap-3 mt-8">
+          <div className="md:col-span-2 flex items-center gap-3 mt-4 p-4 rounded-xl bg-[#ffffff05] border border-[#ffffff10]">
             <input 
               type="checkbox" 
               id="available"
               checked={formData.available_for_work} 
               onChange={e => setFormData({...formData, available_for_work: e.target.checked})} 
-              className="w-4 h-4 rounded bg-[#ffffff08] border-[#ffffff15]"
+              className="w-5 h-5 rounded bg-[#ffffff10] border-[#ffffff20] text-[#4f9dff] focus:ring-[#4f9dff] focus:ring-offset-0 transition-colors"
             />
-            <label htmlFor="available" className="text-sm">Available for new projects</label>
+            <label htmlFor="available" className="text-sm font-medium cursor-pointer">Available for new projects</label>
           </div>
         </div>
 
         <div className="flex justify-end border-t pt-6" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
-          <button 
-            type="submit" 
-            disabled={saving}
-            className="btn-primary"
-            style={{ opacity: saving ? 0.7 : 1 }}
-          >
-            <Save size={16} />
-            {saving ? 'Saving...' : 'Save Changes'}
-          </button>
+          <Button type="submit" isLoading={saving}>
+            <Save size={16} /> Save Changes
+          </Button>
         </div>
       </form>
     </PageTransition>

@@ -5,6 +5,10 @@ import { createClient } from "@/lib/supabase/client";
 import { Plus, Trash2, Edit2, Save, X, Loader2 } from "lucide-react";
 import PageTransition from "@/components/admin/PageTransition";
 import { motion, AnimatePresence } from "framer-motion";
+import { Input } from "@/components/admin/ui/Input";
+import { Textarea } from "@/components/admin/ui/Textarea";
+import { Label } from "@/components/admin/ui/Label";
+import { Button } from "@/components/admin/ui/Button";
 
 const GRADIENTS = [
   "from-blue-500/20 to-purple-500/20",
@@ -18,6 +22,7 @@ const GRADIENTS = [
 export default function ProjectsAdmin() {
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const supabase = createClient();
@@ -45,6 +50,7 @@ export default function ProjectsAdmin() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
     const payload = {
       title: formData.title,
       description: formData.description,
@@ -65,7 +71,8 @@ export default function ProjectsAdmin() {
     setEditingId(null);
     setIsAdding(false);
     setFormData(defaultForm);
-    loadData();
+    await loadData();
+    setSaving(false);
   };
 
   const handleEdit = (proj: any) => {
@@ -91,13 +98,6 @@ export default function ProjectsAdmin() {
     }
   };
 
-  const inputClass = "w-full px-4 py-3 rounded-xl text-sm outline-none transition-all duration-200";
-  const inputStyle = {
-    background: "rgba(255,255,255,0.03)",
-    border: "1px solid rgba(255,255,255,0.08)",
-    color: "#f0f0f8",
-  };
-
   return (
     <PageTransition>
       <div className="mb-8 flex items-center justify-between">
@@ -105,79 +105,153 @@ export default function ProjectsAdmin() {
           <h1 className="text-2xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Projects</h1>
           <p className="text-[#8888a8] text-sm mt-1">Manage your portfolio projects. Featured projects appear first on the website.</p>
         </div>
-        <button onClick={() => { setIsAdding(!isAdding); setEditingId(null); setFormData(defaultForm); }} className="btn-primary">
-          <Plus size={16} /> {isAdding ? <X size={16} /> : "Add Project"}
-        </button>
+        <Button onClick={() => { setIsAdding(!isAdding); setEditingId(null); setFormData(defaultForm); }}>
+          {isAdding ? <X size={16} /> : <Plus size={16} />}
+          {isAdding ? "Cancel" : "Add Project"}
+        </Button>
       </div>
 
-      {isAdding && (
-        <form onSubmit={handleSubmit} className="glass-card rounded-2xl p-6 mb-8" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
-          <h2 className="text-lg font-bold mb-6">{editingId ? 'Edit Project' : 'New Project'}</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <label className="text-xs text-[#8888a8] block mb-1">Project Title</label>
-              <input type="text" value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} className={inputClass} style={inputStyle} required />
-            </div>
-            <div className="md:col-span-2">
-              <label className="text-xs text-[#8888a8] block mb-1">Description</label>
-              <textarea rows={3} value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} className={inputClass} style={inputStyle} required />
-            </div>
-            <div className="md:col-span-2">
-              <label className="text-xs text-[#8888a8] block mb-1">Tags (comma separated)</label>
-              <input type="text" value={formData.tags} onChange={e => setFormData({ ...formData, tags: e.target.value })} placeholder="Next.js, TypeScript, Tailwind" className={inputClass} style={inputStyle} required />
-            </div>
-            <div>
-              <label className="text-xs text-[#8888a8] block mb-1">Live URL</label>
-              <input type="url" value={formData.live_url} onChange={e => setFormData({ ...formData, live_url: e.target.value })} placeholder="https://" className={inputClass} style={inputStyle} />
-            </div>
-            <div>
-              <label className="text-xs text-[#8888a8] block mb-1">GitHub URL</label>
-              <input type="url" value={formData.github_url} onChange={e => setFormData({ ...formData, github_url: e.target.value })} placeholder="https://github.com/..." className={inputClass} style={inputStyle} />
-            </div>
-            <div>
-              <label className="text-xs text-[#8888a8] block mb-1">Gradient Color</label>
-              <select value={formData.gradient} onChange={e => setFormData({ ...formData, gradient: e.target.value })} className={inputClass} style={inputStyle}>
-                {GRADIENTS.map(g => (
-                  <option key={g} value={g} className="bg-[#111118]">{g}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="text-xs text-[#8888a8] block mb-1">Order</label>
-              <input type="number" value={formData.order_index} onChange={e => setFormData({ ...formData, order_index: parseInt(e.target.value) })} className={inputClass} style={inputStyle} />
-            </div>
-            <div className="flex items-center gap-3">
-              <input type="checkbox" id="featured" checked={formData.featured} onChange={e => setFormData({ ...formData, featured: e.target.checked })} className="w-4 h-4 rounded" />
-              <label htmlFor="featured" className="text-sm flex items-center gap-1"> Featured Project</label>
-            </div>
-          </div>
-          <div className="mt-6 flex gap-3 justify-end border-t pt-6" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
-            <button type="button" onClick={() => { setIsAdding(false); setEditingId(null); }} className="px-4 py-2 rounded-xl border text-sm" style={{ borderColor: 'rgba(255,255,255,0.1)', color: '#8888a8' }}>Cancel</button>
-            <button type="submit" className="btn-primary py-2"><Save size={16} /> {editingId ? 'Update' : 'Add Project'}</button>
-          </div>
-        </form>
-      )}
+      <AnimatePresence>
+        {isAdding && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: 'auto' }}
+            exit={{ opacity: 0, y: -20, height: 0 }}
+            className="overflow-hidden"
+          >
+            <form onSubmit={handleSubmit} className="glass-card rounded-2xl p-6 md:p-8 mb-8" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
+              <h2 className="text-lg font-bold mb-6">{editingId ? 'Edit Project' : 'New Project'}</h2>
+              
+              <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
+                <div className="md:col-span-2">
+                  <Label required>Project Title</Label>
+                  <Input 
+                    value={formData.title} 
+                    onChange={e => setFormData({ ...formData, title: e.target.value })} 
+                    required 
+                    placeholder="e.g. My Awesome App"
+                  />
+                </div>
+                
+                <div className="md:col-span-2">
+                  <Label required>Description</Label>
+                  <Textarea 
+                    rows={3} 
+                    value={formData.description} 
+                    onChange={e => setFormData({ ...formData, description: e.target.value })} 
+                    required 
+                    placeholder="Describe what the project does..."
+                  />
+                </div>
+                
+                <div className="md:col-span-2">
+                  <Label required>Tags (comma separated)</Label>
+                  <Input 
+                    value={formData.tags} 
+                    onChange={e => setFormData({ ...formData, tags: e.target.value })} 
+                    placeholder="Next.js, TypeScript, Tailwind" 
+                    required 
+                  />
+                </div>
+                
+                <div>
+                  <Label>Live URL</Label>
+                  <Input 
+                    type="url" 
+                    value={formData.live_url} 
+                    onChange={e => setFormData({ ...formData, live_url: e.target.value })} 
+                    placeholder="https://" 
+                  />
+                </div>
+                
+                <div>
+                  <Label>GitHub URL</Label>
+                  <Input 
+                    type="url" 
+                    value={formData.github_url} 
+                    onChange={e => setFormData({ ...formData, github_url: e.target.value })} 
+                    placeholder="https://github.com/..." 
+                  />
+                </div>
+                
+                <div>
+                  <Label>Gradient Color</Label>
+                  <select 
+                    value={formData.gradient} 
+                    onChange={e => setFormData({ ...formData, gradient: e.target.value })} 
+                    className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all duration-300 bg-[#ffffff05] border border-[#ffffff10] text-[#f0f0f8] focus:border-[#4f9dff] focus:bg-[#ffffff08]"
+                  >
+                    {GRADIENTS.map(g => (
+                      <option key={g} value={g} className="bg-[#111118]">{g}</option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <Label>Order</Label>
+                  <Input 
+                    type="number" 
+                    value={formData.order_index} 
+                    onChange={e => setFormData({ ...formData, order_index: parseInt(e.target.value) })} 
+                  />
+                </div>
+                
+                <div className="md:col-span-2 flex items-center gap-3 p-4 rounded-xl bg-[#ffffff05] border border-[#ffffff10]">
+                  <input 
+                    type="checkbox" 
+                    id="featured" 
+                    checked={formData.featured} 
+                    onChange={e => setFormData({ ...formData, featured: e.target.checked })} 
+                    className="w-5 h-5 rounded bg-[#ffffff10] border-[#ffffff20] text-[#4f9dff] focus:ring-[#4f9dff] focus:ring-offset-0 transition-colors" 
+                  />
+                  <label htmlFor="featured" className="text-sm font-medium cursor-pointer flex items-center gap-2"> 
+                    Featured Project
+                    <span className="text-[10px] bg-yellow-500/20 text-yellow-500 px-2 py-0.5 rounded uppercase font-bold">Featured</span>
+                  </label>
+                </div>
+              </div>
+              
+              <div className="mt-8 flex gap-3 justify-end border-t pt-6" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
+                <Button type="button" variant="ghost" onClick={() => { setIsAdding(false); setEditingId(null); }}>
+                  Cancel
+                </Button>
+                <Button type="submit" isLoading={saving}>
+                  <Save size={16} /> {editingId ? 'Update Project' : 'Add Project'}
+                </Button>
+              </div>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="grid md:grid-cols-2 gap-4">
-        {loading ? <p className="text-[#8888a8]">Loading...</p> : projects.map(proj => (
-          <div key={proj.id} className={`glass-card rounded-2xl p-5 bg-gradient-to-br ${proj.gradient}`} style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
+        {loading ? (
+          <div className="col-span-2 py-12 flex justify-center text-[#8888a8]">
+            <Loader2 className="animate-spin" size={24} />
+          </div>
+        ) : projects.length === 0 ? (
+          <div className="col-span-2 py-12 text-center text-[#8888a8] bg-[#ffffff05] rounded-2xl border border-[#ffffff10]">
+            No projects found. Add your first one!
+          </div>
+        ) : projects.map(proj => (
+          <div key={proj.id} className={`glass-card rounded-2xl p-5 bg-gradient-to-br ${proj.gradient} group`} style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
             <div className="flex justify-between items-start gap-2 mb-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  {proj.featured && <span className="text-[10px] bg-yellow-500/20 text-yellow-500 px-1.5 py-0.5 rounded uppercase font-bold">Featured</span>}
+                  {proj.featured && <span className="text-[10px] bg-yellow-500/20 text-yellow-500 px-1.5 py-0.5 rounded uppercase font-bold shadow-sm">Featured</span>}
                   <span className="text-xs text-[#8888a8]">#{proj.order_index}</span>
                 </div>
-                <h3 className="font-bold text-base">{proj.title}</h3>
+                <h3 className="font-bold text-base truncate">{proj.title}</h3>
               </div>
-              <div className="flex gap-2 shrink-0">
-                <button onClick={() => handleEdit(proj)} className="p-1.5 rounded-lg hover:bg-[#ffffff10] text-[#4f9dff] transition-colors"><Edit2 size={14} /></button>
-                <button onClick={() => handleDelete(proj.id)} className="p-1.5 rounded-lg hover:bg-[#ffffff10] text-red-400 transition-colors"><Trash2 size={14} /></button>
+              <div className="flex gap-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button onClick={() => handleEdit(proj)} className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#4f9dff] transition-colors"><Edit2 size={14} /></button>
+                <button onClick={() => handleDelete(proj.id)} className="p-1.5 rounded-lg bg-white/10 hover:bg-red-500/20 text-red-400 transition-colors"><Trash2 size={14} /></button>
               </div>
             </div>
-            <p className="text-[#8888a8] text-xs mb-3 line-clamp-2">{proj.description}</p>
-            <div className="flex flex-wrap gap-1">
+            <p className="text-gray-300 text-xs mb-4 line-clamp-2">{proj.description}</p>
+            <div className="flex flex-wrap gap-1.5">
               {proj.tags.map((tag: string) => (
-                <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-[#ffffff08] text-[#8888a8]">{tag}</span>
+                <span key={tag} className="text-[10px] px-2 py-1 rounded-full bg-black/20 text-gray-200 border border-white/5">{tag}</span>
               ))}
             </div>
           </div>

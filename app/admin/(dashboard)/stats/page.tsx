@@ -2,11 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Trash2, Edit2, Save, X } from "lucide-react";
+import { Trash2, Edit2, Save, X, Loader2 } from "lucide-react";
+import PageTransition from "@/components/admin/PageTransition";
+import { Input } from "@/components/admin/ui/Input";
+import { Label } from "@/components/admin/ui/Label";
+import { Button } from "@/components/admin/ui/Button";
 
 export default function StatsAdmin() {
   const [stats, setStats] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const supabase = createClient();
 
@@ -24,6 +29,7 @@ export default function StatsAdmin() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
     if (editingId) {
       await supabase.from('stats').update(formData).eq('id', editingId);
     } else {
@@ -31,7 +37,8 @@ export default function StatsAdmin() {
     }
     setEditingId(null);
     setFormData(defaultForm);
-    loadData();
+    await loadData();
+    setSaving(false);
   };
 
   const handleEdit = (stat: any) => {
@@ -46,15 +53,8 @@ export default function StatsAdmin() {
     }
   };
 
-  const inputClass = "w-full px-4 py-3 rounded-xl text-sm outline-none transition-all duration-200";
-  const inputStyle = {
-    background: "rgba(255,255,255,0.03)",
-    border: "1px solid rgba(255,255,255,0.08)",
-    color: "#f0f0f8",
-  };
-
   return (
-    <div>
+    <PageTransition>
       <div className="mb-8">
         <h1 className="text-2xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Stats</h1>
         <p className="text-[#8888a8] text-sm mt-1">Edit the highlight numbers shown in the About section.</p>
@@ -63,30 +63,47 @@ export default function StatsAdmin() {
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Form */}
         <div className="lg:col-span-1">
-          <form onSubmit={handleSubmit} className="glass-card rounded-2xl p-6 sticky top-8" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
-            <h2 className="text-lg font-bold mb-4">{editingId ? 'Edit Stat' : 'Add Stat'}</h2>
-            <div className="space-y-4">
+          <form onSubmit={handleSubmit} className="glass-card rounded-2xl p-6 md:p-8 sticky top-8" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
+            <h2 className="text-lg font-bold mb-6">{editingId ? 'Edit Stat' : 'Add Stat'}</h2>
+            
+            <div className="space-y-5">
               <div>
-                <label className="text-xs text-[#8888a8] block mb-1">Value (e.g. "3+" or "40+")</label>
-                <input type="text" value={formData.value} onChange={e => setFormData({ ...formData, value: e.target.value })} className={inputClass} style={inputStyle} required />
+                <Label required>Value (e.g. "3+" or "40+")</Label>
+                <Input 
+                  value={formData.value} 
+                  onChange={e => setFormData({ ...formData, value: e.target.value })} 
+                  required 
+                />
               </div>
+              
               <div>
-                <label className="text-xs text-[#8888a8] block mb-1">Label</label>
-                <input type="text" value={formData.label} onChange={e => setFormData({ ...formData, label: e.target.value })} placeholder="e.g. Years Experience" className={inputClass} style={inputStyle} required />
+                <Label required>Label</Label>
+                <Input 
+                  value={formData.label} 
+                  onChange={e => setFormData({ ...formData, label: e.target.value })} 
+                  placeholder="e.g. Years Experience" 
+                  required 
+                />
               </div>
+              
               <div>
-                <label className="text-xs text-[#8888a8] block mb-1">Order</label>
-                <input type="number" value={formData.order_index} onChange={e => setFormData({ ...formData, order_index: parseInt(e.target.value) })} className={inputClass} style={inputStyle} />
+                <Label>Order</Label>
+                <Input 
+                  type="number" 
+                  value={formData.order_index} 
+                  onChange={e => setFormData({ ...formData, order_index: parseInt(e.target.value) })} 
+                />
               </div>
             </div>
-            <div className="mt-6 flex gap-2">
-              <button type="submit" className="btn-primary flex-1 justify-center py-2 text-sm">
-                <Save size={14} /> {editingId ? 'Update' : 'Add'}
-              </button>
+            
+            <div className="mt-8 flex gap-3">
+              <Button type="submit" isLoading={saving} className="flex-1">
+                <Save size={16} /> {editingId ? 'Update' : 'Add'}
+              </Button>
               {editingId && (
-                <button type="button" onClick={() => { setEditingId(null); setFormData(defaultForm); }} className="px-4 rounded-xl border flex items-center justify-center" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
-                  <X size={14} />
-                </button>
+                <Button type="button" variant="ghost" onClick={() => { setEditingId(null); setFormData(defaultForm); }} className="px-4">
+                  <X size={16} />
+                </Button>
               )}
             </div>
           </form>
@@ -94,25 +111,29 @@ export default function StatsAdmin() {
 
         {/* Preview cards */}
         <div className="lg:col-span-2 grid sm:grid-cols-2 gap-4 content-start">
-          {loading ? <p className="text-[#8888a8]">Loading...</p> : stats.map(stat => (
-            <div key={stat.id} className="glass-card rounded-2xl p-6" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
+          {loading ? (
+            <div className="col-span-2 flex items-center justify-center h-64 text-[#8888a8]">
+              <Loader2 className="animate-spin mr-2" size={24} /> Loading...
+            </div>
+          ) : stats.map(stat => (
+            <div key={stat.id} className="glass-card rounded-2xl p-6 group transition-colors hover:bg-white/5" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-3xl font-bold text-gradient" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{stat.value}</p>
-                  <p className="text-[#8888a8] text-sm mt-1">{stat.label}</p>
+                  <p className="text-4xl font-bold text-gradient mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{stat.value}</p>
+                  <p className="text-[#8888a8] text-sm font-medium">{stat.label}</p>
                 </div>
-                <div className="flex gap-2">
-                  <button onClick={() => handleEdit(stat)} className="p-1.5 rounded-lg hover:bg-[#ffffff10] text-[#4f9dff] transition-colors"><Edit2 size={14} /></button>
-                  <button onClick={() => handleDelete(stat.id)} className="p-1.5 rounded-lg hover:bg-[#ffffff10] text-red-400 transition-colors"><Trash2 size={14} /></button>
+                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button onClick={() => handleEdit(stat)} className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-[#4f9dff] transition-colors"><Edit2 size={14} /></button>
+                  <button onClick={() => handleDelete(stat.id)} className="p-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-red-400 transition-colors"><Trash2 size={14} /></button>
                 </div>
               </div>
             </div>
           ))}
           {!loading && stats.length === 0 && (
-            <div className="glass-card rounded-2xl p-6 text-center text-[#8888a8]" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>No stats yet.</div>
+            <div className="col-span-2 glass-card rounded-2xl p-12 text-center text-[#8888a8]" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>No stats yet.</div>
           )}
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }
