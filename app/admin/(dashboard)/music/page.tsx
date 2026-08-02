@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Plus, Trash2, Edit2, Save, X, Music as MusicIcon, Loader2 } from "lucide-react";
+import { Trash2, Edit2, Save, X, Music as MusicIcon, Loader2, FolderInput } from "lucide-react";
 import FileUpload from "@/components/admin/FileUpload";
 import PageTransition from "@/components/admin/PageTransition";
+import BulkMusicImport from "@/components/admin/BulkMusicImport";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/admin/ui/Input";
 import { Label } from "@/components/admin/ui/Label";
@@ -15,6 +16,7 @@ export default function MusicAdmin() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [bulkMode, setBulkMode] = useState(false);
   const supabase = createClient();
 
   const [formData, setFormData] = useState({
@@ -75,7 +77,51 @@ export default function MusicAdmin() {
           <h1 className="text-2xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Music</h1>
           <p className="text-[#8888a8] text-sm mt-1">Manage background music for your site.</p>
         </div>
+        <button
+          type="button"
+          onClick={() => setBulkMode((v) => !v)}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200
+            ${
+              bulkMode
+                ? "bg-[#a78bfa20] text-[#a78bfa] border border-[#a78bfa40] hover:bg-[#a78bfa30]"
+                : "bg-gradient-to-r from-[#4f9dff20] to-[#a78bfa20] text-white border border-[#ffffff15] hover:border-[#4f9dff40]"
+            }`}
+        >
+          <FolderInput size={16} />
+          {bulkMode ? "Single Entry" : "Bulk Import"}
+        </button>
       </div>
+
+      {/* Bulk Import Panel */}
+      <AnimatePresence>
+        {bulkMode && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.25 }}
+            className="mb-8 glass-card rounded-2xl p-6 md:p-8"
+            style={{ border: "1px solid rgba(167,139,250,0.2)" }}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 rounded-xl bg-[#a78bfa15]">
+                <FolderInput size={20} className="text-[#a78bfa]" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold">Bulk Import</h2>
+                <p className="text-[#8888a8] text-xs mt-0.5">Pilih banyak file audio sekaligus. Title &amp; artist diambil otomatis dari nama file.</p>
+              </div>
+            </div>
+            <BulkMusicImport
+              onImportComplete={() => {
+                setBulkMode(false);
+                loadMusic();
+              }}
+              onCancel={() => setBulkMode(false)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Form */}
